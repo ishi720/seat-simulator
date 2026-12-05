@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>座席シミュレーター</title>
+<!-- Open Props（CSS変数）と、それを使った標準スタイル・ボタン（npm install で取得） -->
+<link rel="stylesheet" href="node_modules/open-props/open-props.min.css">
+<link rel="stylesheet" href="node_modules/open-props/normalize.light.min.css">
+<link rel="stylesheet" href="node_modules/open-props/buttons.light.min.css">
+<style>
+body {
+  max-inline-size: 800px;
+  margin-inline: auto;
+  padding: var(--size-5) var(--size-3);
+  background: var(--gray-0);
+}
+h1, h2 { max-inline-size: none; }
+h1 { font-size: var(--font-size-4); margin-block-end: var(--size-2); }
+h2 { font-size: var(--font-size-3); margin-block: var(--size-8) var(--size-2); }
+p { max-inline-size: none; margin-block-end: var(--size-3); color: var(--gray-7); }
+.rules { margin-block: 0 var(--size-2); padding-inline-start: var(--size-5); color: var(--gray-7); }
+.rules li { padding-inline-start: 0; max-inline-size: none; }
+.ctrl { display: flex; flex-wrap: wrap; gap: var(--size-2); align-items: center; margin-block: var(--size-3); }
+
+/* 座席 */
+.area { overflow-x: auto; padding: var(--size-2) var(--size-1); margin-inline: calc(var(--size-1) * -1); }
+.seats { display: grid; grid-template-columns: repeat(var(--n), 64px); gap: var(--size-2); width: max-content; }
+.box {
+  block-size: 64px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  border: var(--border-size-1) solid var(--gray-5);
+  border-radius: var(--radius-2);
+  background: #fff;
+  font-size: var(--font-size-0);
+  line-height: var(--font-lineheight-1);
+  text-align: center;
+  white-space: nowrap;
+}
+.box.taken { background: var(--green-2); border-color: var(--green-6); }
+.seat.new .box { animation: pop .3s var(--ease-out-3); }
+@keyframes pop { from { transform: scale(.8); opacity: .3; } to { transform: none; opacity: 1; } }
+.num, .lab { margin-block-start: var(--size-1); font-size: var(--font-size-0); color: var(--gray-6); text-align: center; }
+
+/* 棒グラフ：列の幅を席の間隔（64px + 8px）に合わせ、底の線をつなげる */
+.rows { display: grid; grid-template-columns: repeat(var(--n), 72px); width: max-content; margin-inline-start: calc(var(--size-1) * -1); }
+.col { display: flex; flex-direction: column; align-items: center; }
+.val, .cval { font-size: var(--font-size-0); block-size: var(--size-4); white-space: nowrap; }
+.cval { color: var(--gray-6); }
+.track { position: relative; inline-size: 100%; block-size: 200px; border-block-end: var(--border-size-1) solid var(--gray-8); }
+.bar {
+  position: absolute;
+  inset-inline: var(--size-1);
+  inset-block-end: 0;
+  block-size: 0;
+  border-radius: var(--radius-1) var(--radius-1) 0 0;
+  background: var(--green-6);
+  opacity: .6;
+  transition: block-size .6s var(--ease-out-3);
+}
+/* 計算値の横線 */
+.exp {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  block-size: 0;
+  border-block-start: 2px dashed var(--gray-8);
+  opacity: 0;
+  transition: inset-block-end .6s var(--ease-out-3), opacity .3s;
+}
+.exp.show { opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+
+<h1>座席シミュレーター</h1>
+<ul class="rules">
+  <li>1人目は、空いている席からランダムに座る</li>
+  <li>2人目以降は、両隣が空いている席からランダムに座る</li>
+  <li>両隣が空いている席がなくなったら、隣に座っている人が少ない席からランダムに座る</li>
+</ul>
+<p>1人目に座られた席が席の数と同じ点、最後に座られた席が1点です。</p>
+
+<div class="ctrl">
+  <label>席の数 <select id="size"></select></label>
+  <button id="auto">自動で座る</button>
+  <button id="reset">リセット</button>
+</div>
+<div class="area">
+  <div class="seats" id="seats"></div>
+</div>
+
+<h2>平均値</h2>
+<div class="ctrl">
+  <button id="run">1000回くり返す</button>
+  <button id="clear">リセット</button>
+</div>
+<div class="area">
+  <div class="rows" id="rows"></div>
+</div>
+
+<script src="seat.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
